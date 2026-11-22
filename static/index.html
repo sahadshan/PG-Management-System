@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Queens Town Smart PG Management System - Kakkanad</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%231a433e%22/><text x=%2250%22 y=%2265%22 font-size=%2250%22 font-family=%22sans-serif%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23e6e4d1%22>QT</text></svg>">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-section">
+        <div class="brand-logo">QT</div>
+        <div class="brand-titles">
+          <h1>Queens Town Smart PG</h1>
+          <p>Premium Ladies Hostel, Kakkanad <span class="tag-badge">Food & Registers</span></p>
+        </div>
+      </div>
+
+      <!-- Authenticated User Profile & Logout -->
+      <div id="headerAuthSection" class="user-profile-header" style="display: none;">
+        <!-- Notification Bell -->
+        <div class="notif-wrapper">
+          <button class="notif-bell-btn" id="btnNotifBell" title="Notifications & Cutoff Alerts">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="notif-badge-count" id="notifBadge" style="display: none;">0</span>
+          </button>
+          <!-- Notification Dropdown -->
+          <div class="notif-dropdown" id="notifDropdown">
+            <div class="notif-dropdown-header">
+              <h4>Hostel Notifications</h4>
+              <button class="btn btn-outline btn-sm" id="btnMarkAllRead" style="padding: 2px 8px; font-size: 11px;">Mark read</button>
+            </div>
+            <div class="notif-list-container" id="notifListContainer">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <div class="user-badge">
+          <div class="user-badge-avatar" id="headerUserAvatar">U</div>
+          <div class="user-badge-info">
+            <span class="user-badge-name" id="headerUserName">User</span>
+            <span class="user-badge-role" id="headerUserRole">Role</span>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" id="btnSignOut">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1:00 PM Cutoff Alert Bar -->
+  <div class="cutoff-alert-bar" id="cutoffAlertBar" style="display: none;">
+    <span><strong>Daily Meal Poll Cutoff:</strong> 1:00 PM (Previous Day).</span>
+    <span>Time remaining for tomorrow's cutoff: <span class="cutoff-timer-pill" id="cutoffTimer">--h --m --s</span></span>
+  </div>
+
+  <!-- ==================== LOGIN / REGISTRATION SCREEN ==================== -->
+  <div class="login-screen-wrapper" id="loginScreen">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="brand-logo">QT</div>
+        <h2>Queens Town Hostel Portal</h2>
+        <p>Premium Ladies Hostel &bull; Kakkanad, Kochi</p>
+      </div>
+
+      <!-- Segmented Switcher Tabs -->
+      <div class="auth-segmented-tabs">
+        <button type="button" class="auth-tab-btn active" id="tabBtnLogin">
+          <span>Sign In</span>
+        </button>
+        <button type="button" class="auth-tab-btn" id="tabBtnRegister">
+          <span>New Resident Register</span>
+        </button>
+      </div>
+
+      <!-- 1. Sign In Container -->
+      <div id="loginContainer">
+        <!-- Success Alert after Registration -->
+        <div id="registrationSuccessAlert" style="display: none; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 14px; font-size: 13px; color: #065F46; line-height: 1.4;">
+          <strong>Registration Received</strong><br>
+          <span id="regSuccessMsg">Your registration has been forwarded to Head Warden Mary for room verification. You can log in once approved.</span>
+        </div>
+
+        <form id="loginForm" class="login-form">
+          <div class="form-group">
+            <label for="loginUsername">Username / Room Number:</label>
+            <input type="text" id="loginUsername" class="form-control" placeholder="e.g. room204, warden, kitchen, admin" required autofocus>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password:</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top: 6px; width: 100%;">
+            <span>Sign In</span>
+          </button>
+        </form>
+
+        <a class="auth-switch-link" id="linkGoToRegister">
+          New hosteller joining Queens Town? Register here &rarr;
+        </a>
+
+        <!-- Quick Demo Login Access Bar -->
+        <div class="demo-credentials-box">
+          <div class="demo-title">
+            <span>One-Click Demo Access:</span>
+          </div>
+          <div class="demo-pills-row">
+            <button type="button" class="demo-pill-btn" onclick="QueensTownApp.fillDemoLogin('room204', 'pass123')">
+              Ananya (Room 204)
+            </button>
+            <button type="button" class="demo-pill-btn" onclick="QueensTownApp.fillDemoLogin('room102', 'pass123')">
+              Sneha (Room 102)
+            </button>
+            <button type="button" class="demo-pill-btn" onclick="QueensTownApp.fillDemoLogin('warden', 'warden123')">
+              Head Warden Mary
+            </button>
+            <button type="button" class="demo-pill-btn" onclick="QueensTownApp.fillDemoLogin('kitchen', 'kitchen123')">
+              Kitchen Staff
+            </button>
+            <button type="button" class="demo-pill-btn" onclick="QueensTownApp.fillDemoLogin('admin', 'admin123')">
+              System Admin
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Self-Registration Container -->
+      <div id="registerContainer" style="display: none;">
+        <form id="registerForm" class="login-form">
+          <div class="form-group">
+            <label for="regName">Full Name:</label>
+            <input type="text" id="regName" class="form-control" placeholder="e.g. Devika Menon" required>
+          </div>
+          <div class="form-group">
+            <label for="regRoom">Room Number:</label>
+            <input type="text" id="regRoom" class="form-control" placeholder="e.g. Room 212 or 212" required>
+          </div>
+          <div class="form-group">
+            <label for="regPhone">Mobile Number:</label>
+            <input type="tel" id="regPhone" class="form-control" placeholder="e.g. 9847123456" required>
+          </div>
+          <div class="form-group">
+            <label for="regEmergency">Emergency / Parent Contact:</label>
+            <input type="tel" id="regEmergency" class="form-control" placeholder="e.g. 9447112233" required>
+          </div>
+          <div class="form-group">
+            <label for="regCollege">College / Workplace:</label>
+            <input type="text" id="regCollege" class="form-control" placeholder="e.g. CUSAT / Rajagiri / Infopark">
+          </div>
+          <div class="form-group">
+            <label for="regUsername">Choose Username (leave empty to use room number):</label>
+            <input type="text" id="regUsername" class="form-control" placeholder="e.g. room212 or devika">
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Create Password:</label>
+            <input type="password" id="regPassword" class="form-control" placeholder="Minimum 4 characters" required>
+          </div>
+
+          <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: var(--radius-md); padding: 10px 12px; font-size: 12px; color: #92400E;">
+            <strong>Warden Verification Required:</strong> To prevent unauthorized entries and protect hostel safety, all new registrations must be verified and approved by Head Warden Mary before account activation.
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="margin-top: 6px; width: 100%;">
+            <span>Complete Registration</span>
+          </button>
+        </form>
+
+        <a class="auth-switch-link" id="linkGoToLogin">
+          &larr; Already registered? Click here to Sign In
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== AUTHENTICATED APP CONTAINER ==================== -->
+  <main class="main-content" id="appContainer" style="display: none;">
+
+    <!-- ==================== 1. RESIDENT PORTAL ==================== -->
+    <section id="residentView" class="view-section" style="display: none;">
+      <!-- Resident Hero & Status Card -->
+      <div class="resident-hero-card">
+        <div class="resident-info-block">
+          <div class="resident-avatar" id="resAvatar">A</div>
+          <div class="resident-details">
+            <h2 id="resName">Resident Name</h2>
+            <p><span id="resRoom">Room ---</span> &bull; <span id="resDept">Institution</span></p>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+          <div>
+            <span class="role-label">Current Status:</span><br>
+            <span id="resStatusBadge" class="status-badge inside">Inside Hostel</span>
+          </div>
+          <div class="hero-actions" id="resQuickActions">
+            <!-- Dynamic action buttons based on status -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs for Resident -->
+      <div class="portal-tabs">
+        <button class="tab-btn active" data-tab="tab-resident-meals">Daily Meal Poll (Opt-Out)</button>
+        <button class="tab-btn" data-tab="tab-resident-menu">Weekly Menu</button>
+        <button class="tab-btn" data-tab="tab-resident-movement">My Movement Register</button>
+        <button class="tab-btn" data-tab="tab-resident-complaints">Complaints & Requests</button>
+      </div>
+
+      <!-- Tab 1: Meal Poll -->
+      <div id="tab-resident-meals" class="tab-content active">
+        <!-- Browser Cutoff Notification Opt-In Banner -->
+        <div class="reminder-enable-banner" id="reminderOptInBanner">
+          <div class="reminder-enable-left">
+            <div>
+              <h4>Never Miss Meal Cutoff</h4>
+              <p>Get notified on your phone or computer before 1:00 PM if you need to opt-out or switch Veg/Non-Veg.</p>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-outline btn-sm" id="btnTestSound" style="background: white;">
+              Test Chime
+            </button>
+            <button class="btn btn-primary btn-sm" id="btnEnableBrowserNotif">
+              Enable Push Alert
+            </button>
+          </div>
+        </div>
+
+        <div class="section-title-row">
+          <div class="section-title">
+            <span>Meal Selection for</span>
+            <span id="mealDateDisplay" style="color: var(--primary);">Today</span>
+          </div>
+          <div class="date-controls">
+            <button class="date-pill-btn active" id="btnDateToday">Today</button>
+            <button class="date-pill-btn" id="btnDateTomorrow">Tomorrow</button>
+            <input type="date" id="customMealDate" class="date-input">
+          </div>
+        </div>
+
+        <!-- Opt-Out Explainer Banner -->
+        <div class="opt-out-banner">
+          <div class="opt-out-banner-text">
+            <h4>Opt-Out Rule Active</h4>
+            <p>You are automatically booked for all meals! If you plan to skip any meal or go home, simply toggle it off before the 1:00 PM cutoff.</p>
+          </div>
+        </div>
+
+        <!-- Meal Cards Grid -->
+        <div class="meal-cards-grid">
+          <!-- Breakfast Card -->
+          <div class="meal-card opted-in" id="cardBreakfast">
+            <div class="meal-card-header">
+              <div class="meal-type-title">
+                <span>Breakfast</span>
+              </div>
+              <div class="toggle-wrapper">
+                <span class="toggle-label" id="labelBreakfast">Taking Meal</span>
+                <label class="switch">
+                  <input type="checkbox" id="toggleBreakfast" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="meal-card-body">
+              <div class="dish-preview">
+                <div class="dish-label">On The Menu:</div>
+                <div class="dish-name" id="menuBreakfast">Idli & Sambar + Hot Tea</div>
+              </div>
+              <div style="font-size: 12px; color: var(--text-muted);">
+                Serving hours: <strong>7:30 AM – 9:30 AM</strong><br>
+                Kerala Milk Tea / Black Tea included.
+              </div>
+            </div>
+          </div>
+
+          <!-- Lunch Card -->
+          <div class="meal-card opted-in" id="cardLunch">
+            <div class="meal-card-header">
+              <div class="meal-type-title">
+                <span>Lunch</span>
+              </div>
+              <div class="toggle-wrapper">
+                <span class="toggle-label" id="labelLunch">Taking Meal</span>
+                <label class="switch">
+                  <input type="checkbox" id="toggleLunch" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="meal-card-body">
+              <div class="dish-preview">
+                <div class="dish-label">Current Menu:</div>
+                <div class="dish-name" id="menuLunch">Rice & Chicken Curry</div>
+              </div>
+
+              <!-- Lunch Options -->
+              <div class="options-group" id="lunchOptionsSection">
+                <span class="options-title">Meal Choice:</span>
+                <div class="radio-pills">
+                  <div class="radio-pill">
+                    <input type="radio" name="lunch_pref" id="lunch_nonveg" value="non_veg" checked>
+                    <label for="lunch_nonveg" class="nonveg-label">Non-Veg</label>
+                  </div>
+                  <div class="radio-pill">
+                    <input type="radio" name="lunch_pref" id="lunch_veg" value="veg">
+                    <label for="lunch_veg" class="veg-label">Pure Veg</label>
+                  </div>
+                </div>
+
+                <span class="options-title" style="margin-top: 6px;">Rice Preference:</span>
+                <div class="radio-pills">
+                  <div class="radio-pill">
+                    <input type="radio" name="lunch_rice" id="rice_kerala" value="kerala_rice" checked>
+                    <label for="rice_kerala" class="rice-label">Kerala Red Rice (കുത്തരി)</label>
+                  </div>
+                  <div class="radio-pill">
+                    <input type="radio" name="lunch_rice" id="rice_small" value="small_rice">
+                    <label for="rice_small" class="rice-label">Small White Rice</label>
+                  </div>
+                </div>
+              </div>
+              <div style="font-size: 12px; color: var(--text-muted);">
+                Serving hours: <strong>12:30 PM – 2:30 PM</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dinner Card -->
+          <div class="meal-card opted-in" id="cardDinner">
+            <div class="meal-card-header">
+              <div class="meal-type-title">
+                <span>Dinner</span>
+              </div>
+              <div class="toggle-wrapper">
+                <span class="toggle-label" id="labelDinner">Taking Meal</span>
+                <label class="switch">
+                  <input type="checkbox" id="toggleDinner" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="meal-card-body">
+              <div class="dish-preview">
+                <div class="dish-label">Current Menu:</div>
+                <div class="dish-name" id="menuDinner">Veg Meals & Rasam / Egg Curry</div>
+              </div>
+
+              <!-- Dinner Options -->
+              <div class="options-group" id="dinnerOptionsSection">
+                <span class="options-title">Meal Choice:</span>
+                <div class="radio-pills">
+                  <div class="radio-pill">
+                    <input type="radio" name="dinner_pref" id="dinner_nonveg" value="non_veg" checked>
+                    <label for="dinner_nonveg" class="nonveg-label">Non-Veg / Fish</label>
+                  </div>
+                  <div class="radio-pill">
+                    <input type="radio" name="dinner_pref" id="dinner_veg" value="veg">
+                    <label for="dinner_veg" class="veg-label">Pure Veg</label>
+                  </div>
+                </div>
+              </div>
+              <div style="font-size: 12px; color: var(--text-muted);">
+                Serving hours: <strong>7:45 PM – 9:30 PM</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Save Button Bar -->
+        <div class="save-bar">
+          <div style="font-size: 13px; color: var(--text-muted);">
+            Changes save immediately to kitchen headcounts.
+          </div>
+          <button class="btn btn-primary" id="btnSaveMealPreferences">
+            <span>Save My Meal Choices</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Weekly Menu View -->
+      <div id="tab-resident-menu" class="tab-content" style="display: none;">
+        <div class="section-title-row">
+          <div class="section-title">Queens Town 7-Day Master Weekly Menu</div>
+          <p style="font-size: 13px; color: var(--text-muted);">Standard rotating schedule for Kakkanad ladies hostel</p>
+        </div>
+
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>Breakfast (7:30 - 9:30 AM)</th>
+                  <th>Lunch (12:30 - 2:30 PM)</th>
+                  <th>Dinner (7:45 - 9:30 PM)</th>
+                </tr>
+              </thead>
+              <tbody id="weeklyMenuTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Resident Movement History -->
+      <div id="tab-resident-movement" class="tab-content" style="display: none;">
+        <div class="section-title-row">
+          <div class="section-title">My Exit & Return History</div>
+          <button class="btn btn-primary btn-sm" id="btnOpenExitModal">Log Day Exit</button>
+        </div>
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Departure Time</th>
+                  <th>Expected Return</th>
+                  <th>Actual Return</th>
+                  <th>Purpose / Destination</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="residentHistoryBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Resident Complaints & Requests -->
+      <div id="tab-resident-complaints" class="tab-content" style="display: none;">
+        <div class="section-title-row">
+          <div>
+            <div class="section-title">Maintenance Requests & Complaints</div>
+            <p style="font-size: 13px; color: var(--text-muted);">Report any plumbing, electrical, WiFi, cleanliness, or mess issues directly to Head Warden Mary.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnOpenComplaintModal">+ Raise New Request</button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Subject</th>
+                  <th>Description</th>
+                  <th>Status</th>
+                  <th>Warden Remarks</th>
+                  <th>Resolved At</th>
+                </tr>
+              </thead>
+              <tbody id="residentComplaintsTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== 2. KITCHEN STAFF VIEW ==================== -->
+    <section id="kitchenView" class="view-section" style="display: none;">
+      <div class="print-header" style="display: none;">
+        <h2>Queens Town Premium Ladies Hostel - Kitchen Meal Prep Sheet</h2>
+        <p id="printHeaderDate">Date: 2026-11-22</p>
+      </div>
+
+      <div class="section-title-row">
+        <div class="section-title">
+          <span>Kitchen Headcount Dashboard</span>
+          <span id="kitchenDateTitle" style="color: var(--primary); font-size: 16px;">(Today)</span>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <div class="date-controls">
+            <button class="date-pill-btn active" id="btnKitchenToday">Today</button>
+            <button class="date-pill-btn" id="btnKitchenTomorrow">Tomorrow</button>
+            <input type="date" id="kitchenCustomDate" class="date-input">
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="window.print()">Print Kitchen Sheet</button>
+        </div>
+      </div>
+
+      <!-- Big Metric Cards -->
+      <div class="kitchen-metrics-grid">
+        <!-- Breakfast Metric -->
+        <div class="metric-card breakfast">
+          <div class="metric-header">
+            <span class="metric-title">Breakfast Count</span>
+            <span class="metric-total-sub" id="kitchBreakfastOptOut">Opted out: 0</span>
+          </div>
+          <div class="metric-total-number" id="kitchBreakfastTotal">0</div>
+          <div class="metric-total-sub" style="margin-bottom: 12px;">Portions to prepare</div>
+          <div class="metric-breakdown-box">
+            <div class="breakdown-row">
+              <span>Dish on Menu:</span>
+              <strong id="kitchBreakfastDish">Idli & Sambar + Tea</strong>
+            </div>
+            <div class="breakdown-row">
+              <span>Hostel Residents Total:</span>
+              <span id="kitchResidentTotal1">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lunch Metric -->
+        <div class="metric-card lunch">
+          <div class="metric-header">
+            <span class="metric-title">Lunch Count</span>
+            <span class="metric-total-sub" id="kitchLunchOptOut">Opted out: 0</span>
+          </div>
+          <div class="metric-total-number" id="kitchLunchTotal">0</div>
+          <div class="metric-total-sub" style="margin-bottom: 12px;">Portions to prepare</div>
+          <div class="metric-breakdown-box">
+            <div class="breakdown-row" style="color: var(--nonveg-color);">
+              <span><span class="dot-indicator dot-nonveg"></span>Non-Veg Lunch:</span>
+              <strong id="kitchLunchNonVeg">0</strong>
+            </div>
+            <div class="breakdown-row" style="font-size: 11px; padding-left: 14px; color: var(--text-muted);">
+              <span>&bull; Kerala Rice: <strong id="kitchLunchNV_Kerala">0</strong></span>
+              <span>&bull; Small Rice: <strong id="kitchLunchNV_Small">0</strong></span>
+            </div>
+            <div class="breakdown-row" style="color: var(--veg-color); margin-top: 4px;">
+              <span><span class="dot-indicator dot-veg"></span>Veg Lunch:</span>
+              <strong id="kitchLunchVeg">0</strong>
+            </div>
+            <div class="breakdown-row" style="font-size: 11px; padding-left: 14px; color: var(--text-muted);">
+              <span>&bull; Kerala Rice: <strong id="kitchLunchV_Kerala">0</strong></span>
+              <span>&bull; Small Rice: <strong id="kitchLunchV_Small">0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dinner Metric -->
+        <div class="metric-card dinner">
+          <div class="metric-header">
+            <span class="metric-title">Dinner Count</span>
+            <span class="metric-total-sub" id="kitchDinnerOptOut">Opted out: 0</span>
+          </div>
+          <div class="metric-total-number" id="kitchDinnerTotal">0</div>
+          <div class="metric-total-sub" style="margin-bottom: 12px;">Portions to prepare</div>
+          <div class="metric-breakdown-box">
+            <div class="breakdown-row" style="color: var(--nonveg-color);">
+              <span><span class="dot-indicator dot-nonveg"></span>Non-Veg / Fish:</span>
+              <strong id="kitchDinnerNonVeg">0</strong>
+            </div>
+            <div class="breakdown-row" style="color: var(--veg-color);">
+              <span><span class="dot-indicator dot-veg"></span>Veg Dinner:</span>
+              <strong id="kitchDinnerVeg">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resident Distribution Checklist -->
+      <div class="section-title-row" style="margin-top: 24px;">
+        <div class="section-title">Room-by-Room Resident Distribution Sheet</div>
+        <input type="text" id="kitchenSearchInput" class="form-control" placeholder="Search room or resident..." style="max-width: 250px;">
+      </div>
+      <div class="table-card">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Room</th>
+                <th>Resident Name</th>
+                <th>Breakfast</th>
+                <th>Lunch Choice</th>
+                <th>Lunch Rice</th>
+                <th>Dinner Choice</th>
+                <th>Hostel Status</th>
+              </tr>
+            </thead>
+            <tbody id="kitchenChecklistBody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. WARDEN DASHBOARD ==================== -->
+    <section id="wardenView" class="view-section" style="display: none;">
+      <!-- Real-Time Occupancy Metrics -->
+      <div class="warden-stats-row">
+        <div class="stat-box">
+          <div class="stat-box-title">Inside Hostel</div>
+          <div class="stat-box-num" style="color: #047481;" id="wardenInsideCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-title">Outside (Day Exit)</div>
+          <div class="stat-box-num" style="color: #1D4ED8;" id="wardenOutsideCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-title">Away Overnight (Home)</div>
+          <div class="stat-box-num" style="color: #7E22CE;" id="wardenOvernightCount">0</div>
+        </div>
+        <div class="stat-box overdue-stat">
+          <div class="stat-box-title">Overdue Returns</div>
+          <div class="stat-box-num" id="wardenOverdueCount">0</div>
+        </div>
+      </div>
+
+      <!-- Warden Tabs -->
+      <div class="portal-tabs">
+        <button class="tab-btn active" data-tab="tab-warden-movements">Live Movements & Overdues</button>
+        <button class="tab-btn" data-tab="tab-warden-pending" id="btnTabWardenPending">
+          Pending Approvals <span id="wardenPendingBadge" class="notif-badge-count" style="display:none; position:static; margin-left:6px; vertical-align:middle;">0</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-warden-complaints" id="btnTabWardenComplaints">
+          Resident Complaints <span id="wardenComplaintsBadge" class="notif-badge-count" style="display:none; position:static; margin-left:6px; vertical-align:middle;">0</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-warden-vacate">Vacate Management</button>
+        <button class="tab-btn" data-tab="tab-warden-reminders">Cutoff Alerts & WhatsApp</button>
+        <button class="tab-btn" data-tab="tab-warden-menu">Menu Overrides</button>
+        <button class="tab-btn" data-tab="tab-warden-kitchen">View Kitchen Counts</button>
+        <button class="tab-btn" data-tab="tab-warden-audit">Audit Logs</button>
+      </div>
+
+      <!-- Warden Tab 1: Live Movements -->
+      <div id="tab-warden-movements" class="tab-content active">
+        <!-- Overdue Alert Box if any -->
+        <div id="wardenOverdueContainer" style="display: none; margin-bottom: 20px;">
+          <div class="opt-out-banner" style="background: var(--danger-bg); border-color: var(--danger-border); border-left-color: var(--danger);">
+            <div class="opt-out-banner-text">
+              <h4 style="color: var(--danger);">Attention Warden: Residents Past Expected Return Time</h4>
+              <p style="color: #991B1B;">The following residents have not logged their return check-in past their declared return time.</p>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Room</th>
+                    <th>Resident</th>
+                    <th>Exit Type</th>
+                    <th>Departure</th>
+                    <th>Expected Return</th>
+                    <th>Purpose / Destination</th>
+                    <th>Contact</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="wardenOverdueTableBody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Currently Outside Table -->
+        <div class="section-title-row">
+          <div class="section-title">Currently Outside (Day Register)</div>
+          <span style="font-size: 13px; color: var(--text-muted);" id="outsideCountLabel">0 Residents</span>
+        </div>
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Room</th>
+                  <th>Resident</th>
+                  <th>Departure Time</th>
+                  <th>Expected Return</th>
+                  <th>Purpose</th>
+                  <th>Phone</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="wardenOutsideTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Away Overnight Table -->
+        <div class="section-title-row" style="margin-top: 24px;">
+          <div class="section-title">Away Overnight (Home Register)</div>
+          <span style="font-size: 13px; color: var(--text-muted);" id="overnightCountLabel">0 Residents</span>
+        </div>
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Room</th>
+                  <th>Resident</th>
+                  <th>Departure</th>
+                  <th>Expected Return</th>
+                  <th>Destination</th>
+                  <th>Emergency Contact</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="wardenOvernightTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Warden Tab 2: Pending Registrations -->
+      <div id="tab-warden-pending" class="tab-content" style="display: none;">
+        <div class="section-title-row">
+          <div class="section-title">Pending Resident Registrations Awaiting Verification</div>
+          <span style="font-size: 13px; color: var(--text-muted);" id="pendingCountLabel">0 Pending</span>
+        </div>
+
+        <div class="opt-out-banner" style="background: #FFFBEB; border-color: #FDE68A; border-left-color: var(--warning); margin-bottom: 16px;">
+          <div class="opt-out-banner-text">
+            <h4 style="color: #92400E;">Warden Verification Protocol</h4>
+            <p style="color: #B45309;">Verify the student's room number and phone number before approval. Once approved, the resident's account is activated, and default meals are automatically booked for them.</p>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Room</th>
+                  <th>Student Name</th>
+                  <th>Mobile Number</th>
+                  <th>Parent / Emergency</th>
+                  <th>College / Workplace</th>
+                  <th>Registered At</th>
+                  <th>Verification Actions</th>
+                </tr>
+              </thead>
+              <tbody id="wardenPendingTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Warden Tab 3: Resident Complaints Management -->
+      <div id="tab-warden-complaints" class="tab-content" style="display: none;">
+        <div class="section-title-row">
+          <div>
+            <div class="section-title">Hostel Maintenance Requests & Complaints</div>
+            <p style="font-size: 13px; color: var(--text-muted);">Manage and track room repairs, electrical, plumbing, WiFi, and mess complaints.</p>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <label style="font-size: 12px; font-weight: 600;">Filter:</label>
+            <select id="wardenComplaintFilter" class="form-control" style="width: auto; padding: 6px 10px; font-size: 13px;">
+              <option value="all">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Room</th>
+                  <th>Resident</th>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Subject & Details</th>
+                  <th>Status</th>
+                  <th>Warden Remarks</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="wardenComplaintsTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Warden Tab 4: Vacate & Clearance Management -->
+      <div id="tab-warden-vacate" class="tab-content" style="display: none;">
+        <div class="section-title-row">
+          <div>
+            <div class="section-title">Resident Vacate & Clearance Control</div>
+            <p style="font-size: 13px; color: var(--text-muted);">When a student completes their stay or vacates, process clearance here. Cancels future meals and frees the room.</p>
+          </div>
+          <input type="text" id="wardenVacateSearch" class="form-control" placeholder="Search room or resident..." style="max-width: 250px;">
+        </div>
+
+        <!-- Section 1: Active Residents -->
+        <h4 style="font-size: 15px; margin: 16px 0 10px 0; color: var(--primary);">Active Hostel Residents</h4>
+        <div class="table-card" style="margin-bottom: 24px;">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Room</th>
+                  <th>Resident Name</th>
+                  <th>Mobile Number</th>
+                  <th>Emergency / Parent</th>
+                  <th>College / Workplace</th>
+                  <th>Current Status</th>
+                  <th>Vacate Action</th>
+                </tr>
+              </thead>
+              <tbody id="wardenVacateActiveTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 2: Vacated Archive -->
+        <h4 style="font-size: 15px; margin: 16px 0 10px 0; color: var(--text-muted);">Vacated Residents Archive</h4>
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Room</th>
+                  <th>Resident Name</th>
+                  <th>Vacated Date</th>
+                  <th>Reason for Vacating</th>
+                  <th>Clearance Status</th>
+                  <th>Warden Action</th>
+                </tr>
+              </thead>
+              <tbody id="wardenVacateArchiveTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Warden Tab 5: Reminders & WhatsApp Broadcast -->
+      <div id="tab-warden-reminders" class="tab-content" style="display: none;">
+        <div class="section-title-row">
+          <div class="section-title">Resident Cutoff Alert & WhatsApp Broadcast</div>
+          <p style="font-size: 13px; color: var(--text-muted);">Ensure all hostel residents are notified before the daily 1:00 PM cutoff</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 24px;">
+          <!-- Card 1: Broadcast In-App Alert -->
+          <div class="table-card" style="padding: 20px;">
+            <h4 style="font-size: 15px; margin-bottom: 8px;">In-App Cutoff Reminder</h4>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+              Pushes an instant notification to all residents' devices and updates their notification bell.
+            </p>
+            <form id="formBroadcastAlert" class="form-group" style="gap: 12px;">
+              <div class="form-group">
+                <label for="broadcastTitle">Alert Title:</label>
+                <input type="text" id="broadcastTitle" class="form-control" value="1:00 PM Meal Poll Cutoff Reminder" required>
+              </div>
+              <div class="form-group">
+                <label for="broadcastMessage">Message Content:</label>
+                <textarea id="broadcastMessage" class="form-control" rows="3" required>Daily meal cutoff for tomorrow closes at 1:00 PM today. If you plan to skip any meal or need Veg/Non-Veg, please make changes on the portal before 1:00 PM.</textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <span>Broadcast Alert to All Residents</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Card 2: WhatsApp PG Group Reminder -->
+          <div class="table-card" style="padding: 20px;">
+            <h4 style="font-size: 15px; margin-bottom: 8px;">WhatsApp Group Reminder</h4>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+              Opens WhatsApp with a formatted reminder message ready to share in the Queens Town WhatsApp group.
+            </p>
+            <div class="form-group" style="gap: 12px;">
+              <div class="dish-preview" style="background: #F0FDF4; border-color: #BBF7D0; font-size: 13px; line-height: 1.5; color: #166534;" id="whatsappPreviewText">
+                <strong>Queens Town Premium Ladies Hostel, Kakkanad</strong><br><br>
+                <strong>Friendly Reminder:</strong> Tomorrow's meal booking cutoff is at <strong>1:00 PM today</strong>.<br>
+                Remember, all 3 meals are booked for you by default! If you want to skip or switch between Veg/Non-Veg, please update your portal before 1:00 PM:<br>
+                http://localhost:8080<br><br>
+                Thank you! &bull; Warden Mary
+              </div>
+              <button type="button" class="btn btn-success" id="btnShareWhatsApp" style="width: 100%;">
+                <span>Open WhatsApp with Pre-filled Message</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Warden Tab 6: Dynamic Menu Overrides -->
+      <div id="tab-warden-menu" class="tab-content" style="display: none;">
+        <div class="section-title-row">
+          <div class="section-title">Override Menu for Specific Date</div>
+          <p style="font-size: 13px; color: var(--text-muted);">Change dishes or add announcements without affecting the 7-day recurring template</p>
+        </div>
+
+        <div class="table-card" style="padding: 24px; max-width: 700px;">
+          <form id="menuOverrideForm" class="form-group" style="gap: 16px;">
+            <div class="form-group">
+              <label for="overrideDate">Target Date:</label>
+              <input type="date" id="overrideDate" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="overrideBreakfast">Breakfast Dish:</label>
+              <input type="text" id="overrideBreakfast" class="form-control" placeholder="e.g. Idli & Sambar + Tea">
+            </div>
+            <div class="form-group">
+              <label for="overrideLunchVeg">Lunch (Pure Veg):</label>
+              <input type="text" id="overrideLunchVeg" class="form-control" placeholder="e.g. Kerala Veg Meals">
+            </div>
+            <div class="form-group">
+              <label for="overrideLunchNonVeg">Lunch (Non-Veg):</label>
+              <input type="text" id="overrideLunchNonVeg" class="form-control" placeholder="e.g. Malabar Chicken Biriyani">
+            </div>
+            <div class="form-group">
+              <label for="overrideDinnerVeg">Dinner (Pure Veg):</label>
+              <input type="text" id="overrideDinnerVeg" class="form-control" placeholder="e.g. Chapathi & Paneer Butter Masala">
+            </div>
+            <div class="form-group">
+              <label for="overrideDinnerNonVeg">Dinner (Non-Veg):</label>
+              <input type="text" id="overrideDinnerNonVeg" class="form-control" placeholder="e.g. Chapathi & Chicken Curry">
+            </div>
+            <div class="form-group">
+              <label for="overrideNote">Special Announcement / Note:</label>
+              <input type="text" id="overrideNote" class="form-control" placeholder="e.g. Exam special menu / Payasam included">
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 8px;">
+              <span>Save & Broadcast Menu Override</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Warden Tab 7: Embedded Kitchen Counts -->
+      <div id="tab-warden-kitchen" class="tab-content" style="display: none;">
+        <div id="wardenKitchenContainer">
+          <!-- Populated dynamically with kitchen view -->
+        </div>
+      </div>
+
+      <!-- Warden Tab 8: Audit Logs -->
+      <div id="tab-warden-audit" class="tab-content" style="display: none;">
+        <div class="section-title-row">
+          <div class="section-title">Administrative Audit Trail</div>
+          <p style="font-size: 13px; color: var(--text-muted);">Tamper-proof record of all warden overrides and adjustments</p>
+        </div>
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Role</th>
+                  <th>Action</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="wardenAuditTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. SYSTEM ADMIN PANEL ==================== -->
+    <section id="adminView" class="view-section" style="display: none;">
+      <div class="section-title-row">
+        <div class="section-title">
+          <span>Hostel Administration Panel</span>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btnOpenAddResidentModal">
+          <span>Add New Resident</span>
+        </button>
+      </div>
+
+      <!-- Admin Navigation Tabs -->
+      <div class="portal-tabs">
+        <button class="tab-btn active" data-tab="tab-admin-residents">Resident Management</button>
+        <button class="tab-btn" data-tab="tab-admin-menu">Master 7-Day Menu</button>
+        <button class="tab-btn" data-tab="tab-admin-settings">System & Cutoff Settings</button>
+        <button class="tab-btn" data-tab="tab-admin-audit">System Audit Trail</button>
+      </div>
+
+      <!-- Admin Tab 1: Resident Management -->
+      <div id="tab-admin-residents" class="tab-content active">
+        <div class="section-title-row">
+          <div class="section-title" style="font-size: 16px;">Registered Residents & Rooms</div>
+          <input type="text" id="adminResidentSearch" class="form-control" placeholder="Search resident or room..." style="max-width: 280px;">
+        </div>
+
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Room</th>
+                  <th>Resident Name</th>
+                  <th>Phone Number</th>
+                  <th>Emergency Contact</th>
+                  <th>College / Workplace</th>
+                  <th>Current Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminResidentsTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Tab 2: Master 7-Day Menu Template Editor -->
+      <div id="tab-admin-menu" class="tab-content" style="display: none;">
+        <div class="section-title-row">
+          <div class="section-title" style="font-size: 16px;">Master Weekly Rotating Menu Template</div>
+          <p style="font-size: 13px; color: var(--text-muted);">Edits to this schedule update the permanent weekly recurring rotation</p>
+        </div>
+
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>Breakfast</th>
+                  <th>Lunch (Pure Veg)</th>
+                  <th>Lunch (Non-Veg)</th>
+                  <th>Dinner (Pure Veg)</th>
+                  <th>Dinner (Non-Veg)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminMenuTemplateBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Tab 3: System Settings -->
+      <div id="tab-admin-settings" class="tab-content" style="display: none;">
+        <div class="table-card" style="padding: 24px; max-width: 600px;">
+          <h3 style="margin-bottom: 16px;">Hostel Rules & Configuration</h3>
+          <form id="adminSettingsForm" class="form-group" style="gap: 16px;">
+            <div class="form-group">
+              <label for="settingCutoffHour">Daily Meal Poll Cutoff Hour (24-Hour Format):</label>
+              <input type="number" id="settingCutoffHour" class="form-control" min="1" max="23" value="13" required>
+              <small style="color: var(--text-muted);">13 = 1:00 PM (Default for Queens Town Kakkanad). Changes will adjust the countdown clock and lock timing.</small>
+            </div>
+            <div class="form-group">
+              <label for="settingHostelName">Hostel Name:</label>
+              <input type="text" id="settingHostelName" class="form-control" value="Queens Town Premium Ladies Hostel">
+            </div>
+            <div class="form-group">
+              <label for="settingHostelLocation">Hostel Location:</label>
+              <input type="text" id="settingHostelLocation" class="form-control" value="Kakkanad, Kochi">
+            </div>
+            <div class="form-group">
+              <label for="settingWardenPhone">Warden Contact Line:</label>
+              <input type="text" id="settingWardenPhone" class="form-control" value="9447111000">
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 8px;">
+              <span>Save System Settings</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Admin Tab 4: System Audit Trail -->
+      <div id="tab-admin-audit" class="tab-content" style="display: none;">
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Role</th>
+                  <th>Action</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="adminAuditTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 1: Day Exit Register (Going Out) -->
+  <div class="modal-overlay" id="modalExit">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Digital Exit Register (Going Out)</h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <form id="formExit">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Resident & Room:</label>
+            <input type="text" id="exitResidentDisplay" class="form-control" readonly style="background: #F1F5F9;">
+          </div>
+          <div class="form-group">
+            <label for="exitPurpose">Purpose of Leaving:</label>
+            <select id="exitPurpose" class="form-control" required>
+              <option value="College / Internship / Work">College / Internship / Work</option>
+              <option value="Shopping / Personal Work">Shopping / Personal Work</option>
+              <option value="Hospital / Medical Appointment">Hospital / Medical Appointment</option>
+              <option value="Library / Study Group">Library / Study Group</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="exitExpectedReturn">Expected Return Time Today:</label>
+            <input type="time" id="exitExpectedReturn" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="exitNotes">Additional Note (Optional):</label>
+            <input type="text" id="exitNotes" class="form-control" placeholder="e.g. Going to Lulu Mall, will return by 7 PM">
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); background: var(--surface-alt); padding: 10px; border-radius: var(--radius-md);">
+            Exit departure time will be logged with official server timestamp.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Exit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Overnight Absence Register (Going Home) -->
+  <div class="modal-overlay" id="modalOvernight">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Overnight Absence Register (Going Home)</h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <form id="formOvernight">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Resident & Room:</label>
+            <input type="text" id="overnightResidentDisplay" class="form-control" readonly style="background: #F1F5F9;">
+          </div>
+          <div class="form-group">
+            <label for="overnightDestination">Destination:</label>
+            <select id="overnightDestination" class="form-control" required>
+              <option value="Home">Home</option>
+              <option value="Relative's House">Relative's House</option>
+              <option value="Friend's House">Friend's House</option>
+              <option value="Other Destination">Other Destination</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="overnightPurpose">Reason / Purpose of Absence:</label>
+            <input type="text" id="overnightPurpose" class="form-control" placeholder="e.g. Weekend Home Visit, Family function" required>
+          </div>
+          <div class="form-group">
+            <label for="overnightDepDateTime">Departure Date & Time:</label>
+            <input type="datetime-local" id="overnightDepDateTime" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="overnightExpectedReturn">Expected Return Date & Time:</label>
+            <input type="datetime-local" id="overnightExpectedReturn" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="overnightNotes">Contact / Travel Notes:</label>
+            <input type="text" id="overnightNotes" class="form-control" placeholder="e.g. Bus departs at 6:30 PM from Vytilla">
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+            <input type="checkbox" id="overnightOptOutMeals" checked style="width: 18px; height: 18px;">
+            <label for="overnightOptOutMeals" style="font-size: 13px; font-weight: 600; color: #166534;">
+              Auto opt-out of meals for these absence dates (Recommended)
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Overnight Absence</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add New Resident (Admin) -->
+  <div class="modal-overlay" id="modalAddResident">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Add New Hostel Resident</h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <form id="formAddResident">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="newResName">Resident Full Name:</label>
+            <input type="text" id="newResName" class="form-control" placeholder="e.g. Lakshmi Priya" required>
+          </div>
+          <div class="form-group">
+            <label for="newResRoom">Room Number:</label>
+            <input type="text" id="newResRoom" class="form-control" placeholder="e.g. Room 208" required>
+          </div>
+          <div class="form-group">
+            <label for="newResPhone">Mobile Number:</label>
+            <input type="tel" id="newResPhone" class="form-control" placeholder="e.g. 9847123456" required>
+          </div>
+          <div class="form-group">
+            <label for="newResEmergency">Emergency / Parent Contact:</label>
+            <input type="tel" id="newResEmergency" class="form-control" placeholder="e.g. 9447112233" required>
+          </div>
+          <div class="form-group">
+            <label for="newResCollege">College / Workplace:</label>
+            <input type="text" id="newResCollege" class="form-control" placeholder="e.g. Rajagiri School of Engg. / Infopark">
+          </div>
+          <div style="border-top: 1px dashed var(--border); padding-top: 12px; margin-top: 4px;">
+            <h4 style="font-size: 13px; color: var(--primary); margin-bottom: 8px;">Login Account Credentials:</h4>
+            <div class="form-group">
+              <label for="newResUsername">Username (Default: room number):</label>
+              <input type="text" id="newResUsername" class="form-control" placeholder="e.g. room208">
+            </div>
+            <div class="form-group">
+              <label for="newResPassword">Initial Password:</label>
+              <input type="text" id="newResPassword" class="form-control" value="pass123" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Resident Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Edit Resident (Admin) -->
+  <div class="modal-overlay" id="modalEditResident">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Edit Resident Details</h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <form id="formEditResident">
+        <input type="hidden" id="editResId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="editResName">Full Name:</label>
+            <input type="text" id="editResName" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="editResRoom">Room Number:</label>
+            <input type="text" id="editResRoom" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="editResPhone">Phone Number:</label>
+            <input type="tel" id="editResPhone" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="editResEmergency">Emergency Contact:</label>
+            <input type="tel" id="editResEmergency" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="editResCollege">College / Workplace:</label>
+            <input type="text" id="editResCollege" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="editResPassword">Reset Password (leave empty to keep current):</label>
+            <input type="password" id="editResPassword" class="form-control" placeholder="New password if resetting">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Resident</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Edit Weekly Master Menu Day (Admin/Warden) -->
+  <div class="modal-overlay" id="modalEditMenuDay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="editMenuDayTitle">Edit Day Menu Template</h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <form id="formEditMenuDay">
+        <input type="hidden" id="editDayOfWeek">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="editDayBreakfast">Breakfast:</label>
+            <input type="text" id="editDayBreakfast" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="editDayLunchVeg">Lunch (Pure Veg):</label>
+            <input type="text" id="editDayLunchVeg" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="editDayLunchNonVeg">Lunch (Non-Veg):</label>
+            <input type="text" id="editDayLunchNonVeg" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="editDayDinnerVeg">Dinner (Pure Veg):</label>
+            <input type="text" id="editDayDinnerVeg" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="editDayDinnerNonVeg">Dinner (Non-Veg):</label>
+            <input type="text" id="editDayDinnerNonVeg" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Template Day</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 6: Raise Complaint / Request (Resident) -->
+  <div class="modal-overlay" id="modalComplaint">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Raise Maintenance Request / Complaint</h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <form id="formComplaint">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="complaintCategory">Issue Category:</label>
+            <select id="complaintCategory" class="form-control" required>
+              <option value="Plumbing & Washroom">Plumbing & Washroom</option>
+              <option value="Electrical & Lights/Fan">Electrical & Lights/Fan</option>
+              <option value="Room Furniture & Maintenance">Room Furniture & Maintenance</option>
+              <option value="Food & Mess Quality">Food & Mess Quality</option>
+              <option value="WiFi & Internet">WiFi & Internet</option>
+              <option value="Housekeeping & Cleanliness">Housekeeping & Cleanliness</option>
+              <option value="Hostel Amenities & Security">Hostel Amenities & Security</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="complaintSubject">Brief Subject:</label>
+            <input type="text" id="complaintSubject" class="form-control" placeholder="e.g. Bathroom tap leaking / Ceiling fan regulator not working" required>
+          </div>
+          <div class="form-group">
+            <label for="complaintDescription">Detailed Description:</label>
+            <textarea id="complaintDescription" class="form-control" rows="4" placeholder="Describe the problem, when it started, or specific room details..." required></textarea>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); background: var(--surface-alt); padding: 10px; border-radius: var(--radius-md);">
+            Head Warden Mary will be alerted immediately upon submission. You will receive an in-app notification when the status is updated.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Complaint to Warden</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 7: Update Complaint Status (Warden/Admin) -->
+  <div class="modal-overlay" id="modalUpdateComplaint">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Update Resident Complaint Status</h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <form id="formUpdateComplaint">
+        <input type="hidden" id="updateComplaintId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Resident & Room:</label>
+            <input type="text" id="updateComplaintResident" class="form-control" readonly style="background: #F1F5F9;">
+          </div>
+          <div class="form-group">
+            <label>Subject & Category:</label>
+            <input type="text" id="updateComplaintSubject" class="form-control" readonly style="background: #F1F5F9;">
+          </div>
+          <div class="form-group">
+            <label>Complaint Description:</label>
+            <div id="updateComplaintDesc" style="background: #F8FAFC; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px; font-size: 13px; color: var(--text-muted); max-height: 100px; overflow-y: auto;">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="updateComplaintStatus">Update Status:</label>
+            <select id="updateComplaintStatus" class="form-control" required>
+              <option value="Open">Open (Pending Inspection)</option>
+              <option value="In Progress">In Progress (Work Assigned/Underway)</option>
+              <option value="Resolved">Resolved (Completed & Closed)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="updateComplaintRemarks">Warden Remarks / Action Taken:</label>
+            <textarea id="updateComplaintRemarks" class="form-control" rows="3" placeholder="e.g. Plumber visited at 3 PM and replaced the washer. Resolved." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save & Notify Resident</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 8: Vacate Resident Clearance (Warden/Admin) -->
+  <div class="modal-overlay" id="modalVacateResident">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Process Resident Vacating & Clearance</h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <form id="formVacateResident">
+        <input type="hidden" id="vacateResidentId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Resident Name & Room:</label>
+            <input type="text" id="vacateResidentDisplay" class="form-control" readonly style="background: #F1F5F9;">
+          </div>
+          <div class="form-group">
+            <label for="vacateDate">Effective Vacating Date:</label>
+            <input type="date" id="vacateDate" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="vacateReason">Reason for Vacating:</label>
+            <select id="vacateReason" class="form-control" required>
+              <option value="Course / Semester Completed">Course / Semester Completed</option>
+              <option value="Job / Placement Relocation">Job / Placement Relocation</option>
+              <option value="Shifting to Flat / Alternate PG">Shifting to Flat / Alternate PG</option>
+              <option value="Personal / Medical Reasons">Personal / Medical Reasons</option>
+              <option value="Disciplinary / Other">Disciplinary / Other</option>
+            </select>
+          </div>
+
+          <!-- Clearance Checklist -->
+          <div class="form-group">
+            <label>Hostel Clearance Verification:</label>
+            <div class="clearance-checklist">
+              <label class="clearance-item">
+                <input type="checkbox" id="chkKeysHanded" checked>
+                <span>Room key & cupboard keys handed over</span>
+              </label>
+              <label class="clearance-item">
+                <input type="checkbox" id="chkRoomInspected" checked>
+                <span>Room furniture & electrical inspection cleared</span>
+              </label>
+              <label class="clearance-item">
+                <input type="checkbox" id="chkDuesCleared" checked>
+                <span>Mess bill & monthly rent dues settled</span>
+              </label>
+              <label class="clearance-item">
+                <input type="checkbox" id="chkDepositProcessed">
+                <span>Caution deposit refund settled / initiated</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="vacateClearanceStatus">Clearance Settlement Status:</label>
+            <select id="vacateClearanceStatus" class="form-control" required>
+              <option value="Cleared">Cleared - Full Clearance</option>
+              <option value="Dues Pending">Dues Pending (Deposit Adjusted)</option>
+              <option value="Inspection Pending">Inspection Pending</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="vacateRemarks">Warden Notes / Settlement Remarks:</label>
+            <textarea id="vacateRemarks" class="form-control" rows="2" placeholder="e.g. Deposit refunded via UPI, room handed over clean."></textarea>
+          </div>
+
+          <div style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: var(--radius-md); padding: 10px 12px; font-size: 12px; color: #991B1B;">
+            <strong>Important:</strong> Processing vacate will set this resident's status to <strong>Vacated</strong>, revoke active login access, and automatically cancel all upcoming meal bookings from the vacate date.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-danger">Confirm Vacate & Cancel Meals</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- JavaScript -->
+  <script src="/js/app.js"></script>
+</body>
+</html>

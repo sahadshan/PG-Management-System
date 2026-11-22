@@ -1,0 +1,2 @@
+# Queens Town Smart PG Management System
+# Zero external pip dependencies needed (standard Python 3.8+ library only)
